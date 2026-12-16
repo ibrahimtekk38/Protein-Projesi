@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabağım: makro hesaplayıcı</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3ef;--card:#fff;--ink:#16302a;--mute:#566b65;--line:#cfdcd4;--p:#c2415b;--k:#c48a12;--y:#2f7f9e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10201c;--card:#182d27;--ink:#e8f1ec;--mute:#9db3ab;--line:#2d463e;--p:#ee7a91;--k:#e8b344;--y:#62b4d4;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10201c;--card:#182d27;--ink:#e8f1ec;--mute:#9db3ab;--line:#2d463e;--p:#ee7a91;--k:#e8b344;--y:#62b4d4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px}
+h1{margin:0 0 12px;font-size:1.7rem}
+h2{font-size:1.05rem;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.bar{display:flex;height:30px;border-radius:99px;overflow:hidden;background:var(--line);margin:10px 0}
+.bar i{display:block;width:0;transition:width .3s}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tot b{display:block;font-size:1.4rem}
+.tot div{border-top:4px solid;padding-top:4px;font-size:.85rem}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:8px}
+input,select,button{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}
+button{background:var(--ink);color:var(--card);cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+li span{flex:1}
+li small{display:block;color:var(--mute)}
+li button,.link{width:auto;background:none;color:var(--mute);font-weight:400}
+summary{cursor:pointer;font-weight:600}
+.note{color:var(--mute);font-size:.8rem}
+</style>
+</head>
+<body>
+<div id="hello" role="dialog" aria-modal="true" aria-labelledby="ht" style="position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px">
+<div style="max-width:420px"><h1 id="ht">Hoş geldiniz, İbrahim Tek</h1>
+<p id="quote" style="font-size:1.25rem;margin:20px 0 28px"></p>
+<button type="button" id="go">Başla</button></div></div>
+<script>
+(()=>{
+const Q=["Bir ay önce başlamaya karar verdin ve bu kararın arkasında durdun. Bugün de aynı kararlılıkla bir adım daha atabilirsin.", "Her antrenman muhteşem geçmek zorunda değil. Yorgun olduğun bir günde bile salona gitmen, kendine verdiğin sözü tuttuğunu gösterir.", "Gelişim çoğu zaman aynada hemen görünmez. Sen çalışmaya, beslenmeye ve dinlenmeye devam ettikçe sessizce birikir.", "Motivasyon bazı sabahlar seni yalnız bırakabilir. O günlerde seni yola çıkaracak şey, adım adım kurduğun alışkanlık olacak.", "Başkalarının kaldırdığı ağırlık senin ölçün değil. Kendini yalnızca başladığın günkü hâlinle kıyasla ve aradaki yolu gör.", "Güçlenmek acele isteyen bir iş değil. Doğru formu öğrenmeye ayırdığın zaman, ileride atacağın her adımın temeli olur.", "Dinlenmek vazgeçmek demek değildir. Vücudun emeğinin karşılığını toparlanırken verir, o yüzden uykunu da ciddiye al.", "Bir günü kaçırman bütün emeğini silmez. Önemli olan kendine kızmak değil, bir sonraki fırsatta sakince geri dönmektir.", "Yurt hayatında her şey istediğin gibi olmayabilir. Elindeki imkânla düzen kurabilmen, en değerli gücün olacak.", "Büyük hedefler gözünü korkutursa yalnızca bugüne bak. Bugünkü antrenmanı tamamlamak, yarın için sağlam bir başlangıçtır.", "Zorlandığın her hareket sana nerede gelişebileceğini gösterir. Sabırla çalış, bir gün o hareketin sana tanıdık geldiğini fark edeceksin.", "Spor yalnızca kaslarını değil, kararlılığını da çalıştırır. Canın istemediğinde attığın adım, derslerinde ve hayatında da sana eşlik eder.", "Hızlı sonuç vaat eden yollar seni yanıltabilir. Kalıcı olan, sürdürebildiğin bir düzeni her hafta yeniden kurmaktır.", "Vücudunu zorlamakla ona zarar vermek aynı şey değildir. Ağrıyı ciddiye al, gerektiğinde ağırlığı azalt ve destek istemekten çekinme.", "Bugün kendini güçlü hissetmeyebilirsin, bu çok doğal. Elinden geleni yapman ve yarına istekle kalkabilmen yeterince değerli.", "Küçük ilerlemeleri görmezden gelme. Bir fazla tekrar ya da daha düzgün bir hareket, doğru yolda olduğunun işaretidir.", "Disiplin kendine sert davranmak demek değil. Sana iyi gelen şeyi, zor geldiği günlerde de sabırla sürdürebilmektir.", "Bilmediğin bir şeyi sormak seni acemi göstermez. Öğrenmeye açık olan insan, hem daha güvenli hem daha sağlam ilerler.", "Yolun uzun olması seni düşündürmesin. Keyif almayı öğrendiğin bir yolda, zamanın nasıl geçtiğini fark etmeden büyürsün.", "Aylar sonra geriye baktığında tek bir günü hatırlamayabilirsin. Ama o sıradan günlerin toplamı seni bambaşka bir güce taşımış olacak.", "Başlangıçta her şey yabancı gelebilir. Birkaç hafta sonra aletlerin, hareketlerin ve düzenin sana ne kadar tanıdık geldiğini göreceksin.", "Kendine ayırdığın bu zaman boşa geçmiyor. Yoğun bir günün ortasında bile kendin için bir şey yapabildiğini hatırlatıyor.", "Bazı günler ağırlıklar her zamankinden ağır gelir. Bu geriye gittiğin anlamına gelmez, sadece o günün temposuna saygı duyman gerekir.", "Antrenmana başlamadan önce ne yapacağını bil. Küçük bir plan, kararsızlıkla geçen dakikaları güvene dönüştürür.", "Isınmak vakit kaybı gibi görünebilir. Oysa bugün kendine gösterdiğin özen, yarın da devam edebilmenin yoludur.", "Bir hareketi hemen yapamaman yapamayacağın anlamına gelmez. Daha hafif başla, öğren ve kendine zaman tanı.", "Sınav haftası düzenini bozabilir, bunda bir sorun yok. Kısa bir yürüyüş ya da hafif bir antrenman bile bağını canlı tutar.", "İlerlemeni not etmeyi dene. Unuttuğun emekleri yazılı olarak görmek, zor günlerde sana güç verecek.", "Arkadaşının hızlı ilerlemesi seni yıldırmasın. Herkesin başladığı yer, uykusu, zamanı ve yolu birbirinden farklıdır.", "Her şeyi aynı anda değiştirmeye çalışma. Tek bir iyi alışkanlığı oturttuğunda, sıradakine yer açmak kolaylaşır.", "Salona giderken büyük bir heves arama. Ayakkabını giyip kapıdan çıkmak, çoğu zaman işin en zor kısmıdır.", "Sabır beklemekten ibaret değildir. Sonuç henüz görünmezken işini özenle yapmaya devam edebilmektir.", "Güçlü görünmek için acele etme. Kontrollü yapılan bir tekrar, gösteriş için zorlanan bir ağırlıktan daha öğreticidir.", "Kendinle konuşurken bir arkadaşınla konuşur gibi ol. Teşvik eden bir ses, seni azarlayan bir sesten daha uzağa götürür.", "Hedefini neden koyduğunu ara sıra hatırla. O sebep, rutin sıkıcı gelmeye başladığında sana yeniden yön gösterir.", "Bir antrenman seni tek başına değiştirmez. Ama atlamayıp bir araya getirdiklerin zamanla fark yaratır.", "Planın bozulduğunda tamamen bırakmak zorunda değilsin. Yapabildiğin kadarını yapmak, düzene dönmeni kolaylaştırır.", "Gücün yalnızca kaldırdığın ağırlıkla ölçülmez. Yorulduğunda durup toparlanmayı bilmek de olgunluk ister.", "Yeni bir ay, yeni bir sayfa açmak için güzel bir fırsattır. Ama başlamak için takvimin değişmesini beklemene gerek yok.", "İlk günkü heyecanın azalması normal. Heyecanın yerini alışkanlık almaya başladıysa, düşündüğünden daha iyi gidiyorsun.", "Kimse her gün en iyi hâlinde olamaz. Senden beklenen kusursuzluk değil, kendine dürüst bir çaba.", "Yurttaki küçük imkânlar seni durdurmasın. Düzenli bir uyku, bir şişe su ve iyi bir plan da emeğine destek olur.", "Bugün öğrendiğin doğru bir teknik yıllarca yanında kalır. Aceleyle geçme, çünkü sağlam temel zamanla değerini gösterir.", "Ara verdikten sonra dönmek çekingen hissettirebilir. Kaldığın yerden değil, rahat ettiğin yerden başla ve yavaşça yüksel.", "Başarı her zaman alkışla gelmez. Bazen sadece geçen ay zorlandığın bir şeyi bugün sakince yapabilmektir.", "Kendine güvenin bir anda oluşmayabilir. Verdiğin küçük sözleri tuttukça, adım adım güçlendiğini hissedeceksin.", "Vücudun bir yarış alanı değil, ömür boyu yoldaşın. Ona emek verirken özen göstermeyi de unutma.", "Kötü geçen bir antrenmandan da öğrenebilirsin. Uykunu, yorgunluğunu ve planını düşün, sonra temiz bir zihinle devam et.", "Yolun başında olmak güzel bir şey. Keşfedeceğin, öğreneceğin ve şaşıracağın daha çok şey seni bekliyor.", "Bugün buradasın ve denemeye devam ediyorsun. İbrahim, bunu küçümseme, çünkü her ilerleme tam olarak böyle başlar."];
+const d=new Date(),n=Math.floor((d-d.getTimezoneOffset()*6e4)/864e5);
+document.getElementById('quote').textContent=Q[n%Q.length];
+const b=document.getElementById('go');b.onclick=()=>{document.getElementById('hello').remove();document.querySelector('main').inert=false};
+setTimeout(()=>{const m=document.querySelector('main');if(document.getElementById('hello')){m.inert=true;b.focus()}});
+})();
+</script>
+<main>
+<h1>Tabağım</h1>
+<section class="card" aria-live="polite">
+<div id="kcal">0 kcal</div>
+<div class="bar"><i style="background:var(--p)"></i><i style="background:var(--k)"></i><i style="background:var(--y)"></i></div>
+<div class="tot" id="tot"></div>
+</section>
+
+<section id="ai">
+<h2>Fotoğrafla analiz</h2>
+<div class="card">
+<details id="keybox"><summary>Gemini anahtarı</summary>
+<p class="note">aistudio.google.com adresinden aldığın anahtarı yapıştır. Bu cihazda saklanır, kimseyle paylaşma.</p>
+<label>Anahtar<input id="key" type="password" autocomplete="off"></label>
+<button type="button" id="savekey">Anahtarı kaydet</button></details>
+<label>Tabağının fotoğrafını çek veya seç<input id="photo" type="file" accept="image/*"></label>
+<img id="prev" alt="Seçtiğin yemek" hidden style="max-width:100%;border-radius:10px">
+<p id="msg" role="status" class="note">Fotoğraf analiz için Google Gemini’ye gönderilir. Sonuçlar tahmindir.</p>
+<div id="res"></div>
+</div>
+</section>
+
+<h2>Yurt menüsü (Sivas)</h2>
+<div class="card">
+<p class="note">Günün menüsünü her yemek ayrı satırda olacak şekilde yapıştır (ör. yurtmenu.net/sivas). Şu an örnek olarak 16 Aralık 2026 menüsü var.</p>
+<label>Menü<textarea id="menu" rows="8" style="width:100%;font:inherit;background:var(--card);color:var(--ink)"></textarea></label>
+<div id="dishes"></div>
+<button type="button" id="addmenu">İşaretlediklerimi ekle</button>
+<p class="note" id="mm" role="status"></p>
+</div>
+
+<h2>Yediğini elle ekle</h2>
+<form class="card" id="add">
+<label>Besin<select id="food"></select></label>
+<div class="row"><label>Miktar<input id="gram" type="number" min="0.25" step="any" value="1" required></label><label>Ölçü<select id="unit"></select></label></div>
+<button>Listeye ekle</button>
+</form>
+
+<h2>Bugün yediklerim</h2>
+<ul id="list"></ul>
+<button class="link" id="clear">Listeyi temizle</button>
+
+<details class="card">
+<summary>Listede olmayan bir besin ekle</summary>
+<form id="custom">
+<p class="note">Paketin arkasındaki 100 gramlık değerleri yaz.</p>
+<label>Besin adı<input id="cn" required></label>
+<label>Protein (g)<input id="cp" type="number" min="0" max="100" step="any" required></label>
+<label>Karbonhidrat (g)<input id="ck" type="number" min="0" max="100" step="any" required></label>
+<label>Yağ (g)<input id="cy" type="number" min="0" max="100" step="any" required></label>
+<button>Besini kaydet</button>
+</form>
+</details>
+<p class="note">Hazır değerler yaklaşıktır; marka ve pişirme şekline göre değişir. Yüzdeler, kaloriye katkıya göre hesaplanır (protein ve karbonhidrat 4, yağ 9 kcal/g).</p>
+</main>
+<script>
+// [ad, protein, karbonhidrat, yağ] — 100 g
+const base=[["Tavuk göğsü (pişmiş)",31,0,3.6],["Dana kıyma, az yağlı (pişmiş)",26,0,12],["Somon (pişmiş)",22,0,12],["Ton balığı (suda, süzülmüş)",25,0,1],["Yumurta (1 adet ≈ 50 g)",13,1.1,11],["Süt, yarım yağlı",3.3,4.8,1.5],["Yoğurt, tam yağlı",3.5,4.7,3.3],["Süzme yoğurt",9,4,5],["Lor peyniri",12,4,4],["Beyaz peynir",15,2,21],["Kaşar peyniri",25,2,27],["Pirinç pilavı",2.7,28,3],["Bulgur pilavı",3,19,3],["Makarna (haşlanmış)",5.8,31,0.9],["Yulaf ezmesi (kuru)",13,66,7],["Tam buğday ekmeği",12,43,3.5],["Beyaz ekmek",9,49,3],["Patates (haşlanmış)",1.9,20,0.1],["Mercimek (haşlanmış)",9,20,0.4],["Nohut (haşlanmış)",8.9,27,2.6],["Muz",1.1,23,0.3],["Elma",0.3,14,0.2],["Domates",0.9,3.9,0.2],["Salatalık",0.7,3.6,0.1],["Fındık",15,17,61],["Ceviz",15,14,65],["Zeytinyağı",0,0,100],["Tereyağı",0.9,0.1,81]];
+const get=(k)=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=id=>document.getElementById(id);
+const today=new Date().toLocaleDateString('sv');
+let mine=get('foods'),log=get('log-'+today);
+const f1=n=>n.toLocaleString('tr',{maximumFractionDigits:1});
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+const olcu=[['avuç içi kadar parça',100],['köfte',30],['fileto',120],['küçük kutu',60],['adet',50],['su bardağı',200],['yemek kaşığı',25],['yemek kaşığı',30],['yemek kaşığı',20],['kibrit kutusu kadar dilim',30],['ince dilim',20],['yemek kaşığı',25],['yemek kaşığı',25],['yemek kaşığı',25],['yemek kaşığı',10],['dilim',30],['dilim',30],['orta boy adet',130],['yemek kaşığı',25],['yemek kaşığı',25],['adet',100],['adet',180],['adet',120],['adet',100],['avuç',30],['tam ceviz',5],['yemek kaşığı',10],['yemek kaşığı',12]];
+function units(){const u=$('unit'),o=olcu[$('food').value];u.replaceChildren();(o?[[`${o[0]} (≈ ${o[1]} g)`,o[1]],['gram',1]]:[['gram',1]]).forEach(([n,g])=>{const e=el('option',n);e.value=g;u.append(e)});$('gram').value=o?1:100}
+$('food').onchange=units;
+function foods(){const s=$('food');s.replaceChildren();[...base,...mine].forEach((f,i)=>{const o=el('option',f[0]);o.value=i;s.append(o)})}
+function draw(){
+ const t=[0,0,0];$('list').replaceChildren();
+ log.forEach((x,i)=>{
+  const v=[1,2,3].map(j=>x.f[j]*x.g/100);v.forEach((n,j)=>t[j]+=n);
+  const li=el('li',''),s=el('span',`${x.f[0]}, ${f1(x.g)} g`);
+  s.append(el('small',`Protein ${f1(v[0])} g, karb. ${f1(v[1])} g, yağ ${f1(v[2])} g`));
+  const b=el('button','Sil');b.onclick=()=>{log.splice(i,1);save()};
+  li.append(s,b);$('list').append(li)});
+ if(!log.length)$('list').append(el('li','Henüz bir şey eklemedin. İlk öğününü yukarıdan seç.'));
+ const c=[t[0]*4,t[1]*4,t[2]*9],sum=c[0]+c[1]+c[2];
+ $('kcal').textContent=`Toplam yaklaşık ${Math.round(sum)} kcal`;
+ $('tot').replaceChildren();
+ ['Protein','Karbonhidrat','Yağ'].forEach((n,j)=>{
+  const p=sum?c[j]/sum*100:0;
+  document.querySelectorAll('.bar i')[j].style.width=p+'%';
+  const d=el('div',n);d.style.borderColor=`var(--${'pky'[j]})`;
+  d.append(el('b',`%${Math.round(p)}`),el('span',f1(t[j])+' g'));$('tot').append(d)});
+}
+function save(){set('log-'+today,log);draw()}
+$('add').onsubmit=e=>{e.preventDefault();const g=$('gram').value*$('unit').value;if(g>0){log.push({f:[...base,...mine][$('food').value],g});save()}};
+$('custom').onsubmit=e=>{e.preventDefault();const f=[$('cn').value.trim(),+$('cp').value,+$('ck').value,+$('cy').value];if(!f[0])return;mine.push(f);set('foods',mine);foods();$('food').value=base.length+mine.length-1;e.target.reset();e.target.parentElement.open=false;units();$('gram').focus()};
+let armed=false;
+$('clear').onclick=()=>{if(!armed){armed=true;$('clear').textContent='Emin misin? Silmek için tekrar dokun';return}armed=false;$('clear').textContent='Listeyi temizle';log=[];save()};
+foods();units();draw();
+
+const msg=t=>$('msg').textContent=t;
+async function shrink(file){
+ const img=await createImageBitmap(file),r=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=img.width*r;c.height=img.height*r;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error()),'image/jpeg',.85));
+}
+function results(data){
+ const box=$('res');box.replaceChildren();
+ const rows=[];
+ (Array.isArray(data?.items)?data.items:[]).forEach(x=>{
+  const f=[String(x.name),...[x.protein,x.carbs,x.fat].map(n=>Math.min(100,Math.max(0,+n||0)))];
+  const l=el('label',`${f[0]}: tahmini gram (yanlışsa düzelt, silmek için 0 yaz)`),i=el('input','');
+  i.type='number';i.min=0;i.step='any';i.value=Math.round(+x.grams||0);l.append(i);box.append(l);rows.push({f,i});
+ });
+ if(!rows.length){msg(data?.comment||'Fotoğrafta yiyecek seçemedim. Daha yakından ve aydınlıkta tekrar dene.');return}
+ msg(String(data.comment||'Gramları kontrol et.'));
+ const b=el('button','Listeye ekle');
+ b.onclick=()=>{rows.forEach(r=>{const g=+r.i.value;if(g>0)log.push({f:r.f,g})});box.replaceChildren();msg('Listeye eklendi.');save()};
+ box.append(b);
+}
+const readKey=()=>get('gkey')[0]||'';
+let key=readKey();
+$('keybox').open=!key;
+$('savekey').onclick=()=>{key=$('key').value.trim();set('gkey',[key]);$('key').value='';$('keybox').open=!key;msg(key?'Anahtar kaydedildi.':'Anahtar silindi.')};
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+const PROMPT='Bu yemek fotoğrafındaki yiyecekleri belirle. Kullanıcının tartısı yok: porsiyonu tabak, çatal, kaşık gibi nesnelerin boyutuna bakarak tahmin et. Yalnızca JSON döndür: {"items":[{"name":"Türkçe ad","grams":porsiyon gramı,"protein":100 g başına,"carbs":100 g başına,"fat":100 g başına}],"comment":"Türkçe, en fazla 2 cümle: makro dengesi ve belirsiz kalan şey"}. Yiyecek yoksa items boş olsun.';
+$('photo').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(!key){$('keybox').open=true;msg('Önce Gemini anahtarını kaydet, sonra fotoğrafı tekrar seç.');e.target.value='';return}
+ e.target.disabled=true;$('res').replaceChildren();msg('Fotoğraf inceleniyor…');
+ try{
+  const blob=await shrink(file);
+  $('prev').src=URL.createObjectURL(blob);$('prev').hidden=false;
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:await b64(blob)}}]}],generationConfig:{responseMimeType:'application/json'}})});
+  if(!r.ok)throw{status:r.status};
+  const j=await r.json();
+  results(JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('')));
+ }catch(err){msg(err.status===429?'Ücretsiz sınıra ulaştın. Biraz sonra veya yarın tekrar dene.':[400,401,403].includes(err.status)?'İstek reddedildi. Anahtarını kontrol et.':'Analiz yapılamadı. İnternetini kontrol edip tekrar dene.')}
+ e.target.disabled=false;e.target.value='';
+};
+
+// [eşleşme, porsiyon g, protein, karb, yağ] — 1 porsiyon için kaba tahmin
+const DISH=[[/çorba/,250,6,18,5],[/omlet|menemen/,150,13,4,14],[/yumurta/,50,6,1,5],[/sosis|sucuk/,60,7,2,15],[/simit/,100,9,55,7],[/pizza/,120,11,33,9],[/börek|poğaça|açma|pişi/,100,8,40,16],[/peynir/,40,7,1,9],[/zeytin(?!yağlı)/,30,0,1,4],[/ekmek/,70,6,34,1],[/mantı/,200,10,45,9],[/köfte/,130,20,10,16],[/tavuk/,150,30,3,10],[/fasulye|nohut|mercimek|barbunya/,220,11,28,8],[/kebap|kavurma|döner|et /,150,24,6,16],[/balık|somon|hamsi/,150,28,3,12],[/pilav|makarna|erişte/,180,5,48,8],[/yoğurt|cacık|ayran/,180,6,8,5],[/aşure|tatlı|helva|puding|sütlaç/,120,4,45,7],[/şakşuka|sebze|ıspanak|pırasa|musakka|salata|kızartma/,180,3,15,12],[/meyve|elma|mandalina|muz/,150,1,20,0]];
+const SAMPLE='Haşlanmış Yumurta\nSosis Kızartması\nSimit\nPeynir\nSiyah / Yeşil Zeytin\nÇeyrek Ekmek\nEzogelin Çorbası / Sebzeli Tavuk Çorbası\nKemikli Karışık Tavuk Izgara / Şakşuka\nYoğurtlu Soslu Boş Mantı\nAşure\nÇeyrek Ekmek';
+let picks=[];
+function menu(){
+ const box=$('dishes');box.replaceChildren();picks=[];
+ $('menu').value.split('\n').forEach(line=>{
+  (/peynir|zeytin(?!yağlı)/i.test(line)?[line]:line.split('/')).forEach(raw=>{
+   const n=raw.trim();if(!n||/\bsu\b/i.test(n))return;
+   const d=DISH.find(d=>d[0].test(n.toLocaleLowerCase('tr')+' '));
+   if(!d){box.append(el('p',n+': tanınmadı, elle ekle'));return}
+   const l=el('label',`${n} (≈ ${d[2]} g protein) `),q=el('select','');
+   [['yemedim',0],['yarım porsiyon',.5],['1 porsiyon',1],['2 porsiyon',2]].forEach(([t,v])=>{const o=el('option',t);o.value=v;q.append(o)});
+   l.append(q);box.append(l);picks.push({n,d,q});
+  });
+ });
+}
+$('menu').value=get('menu')[0]||SAMPLE;
+$('menu').onchange=()=>{set('menu',[$('menu').value]);menu()};
+$('addmenu').onclick=()=>{let c=0;picks.forEach(({n,d,q})=>{const x=+q.value;if(!x)return;c++;log.push({f:[n,...d.slice(2).map(v=>v*100/d[1])],g:d[1]*x});q.value=0});$('mm').textContent=c?`${c} yemek eklendi.`:'Önce yediklerinin porsiyonunu seç.';save()};
+menu();
+</script>
+</body>
+</html>
